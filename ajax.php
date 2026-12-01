@@ -127,7 +127,7 @@ try {
 
         // ── Save settings ──────────────────────────────────────────────────
         case 'save_settings': {
-            $primaryColor = optional_param('primary_color', '#2563EB', PARAM_RAW_TRIMMED);
+            $primaryColor = trim(optional_param('primary_color', '#2563EB', PARAM_TEXT));
             $slogan       = optional_param('slogan',        '',         PARAM_TEXT);
             $subtext      = optional_param('subtext',       '',         PARAM_TEXT);
             $style        = optional_param('style',         'elegant',  PARAM_ALPHANUMEXT);
