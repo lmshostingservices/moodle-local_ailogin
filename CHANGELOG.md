@@ -1,5 +1,10 @@
 # AI Login Designer Changelog
 
+## 1.3.1 - 2026-12-07
+
+- Code-quality release: passes Moodle's plugin checks (coding style, documentation comments, stylesheet). No changes to features or settings.
+- The admin page is now drawn from a Moodle template (templates/admin.mustache); it looks and works exactly as before.
+
 ## 1.3.0 (2026-11-26)
 
 - Bring your own AI: when AI Grader Central Config 1.1.0 or later has a Bring your own AI licence and text uses the site's own key or the Moodle AI subsystem, Generate Design runs on that AI with the same briefs and prompts as the LMS Labs service. No Site ID or API key is needed and no credits are used.

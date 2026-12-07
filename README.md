@@ -1,5 +1,7 @@
 # AI Login Designer
 
+## Summary
+
 Give your Moodle login page a polished, on-brand design in one click, written by AI from your logo, colours and slogan.
 
 ## Description

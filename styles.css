@@ -199,8 +199,12 @@
     font-size: 0.875rem;
 }
 
-.ailogin-msg--ok  { color: #059669; }
-.ailogin-msg--err { color: #dc2626; }
+.ailogin-msg--ok {
+    color: #059669;
+}
+.ailogin-msg--err {
+    color: #dc2626;
+}
 
 /* ── Logo upload widget ───────────────────────────────────────────────────── */
 .ailogin-logo-upload {
@@ -368,7 +372,7 @@
     font-style: italic;
     opacity: 0.8;
     font-size: 0.8rem;
-    border-top: 1px solid rgba(0,0,0,0.08);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
     padding-top: 0.4rem;
     margin-top: 0.2rem;
 }
@@ -420,14 +424,14 @@
 .ailogin-mock__logo {
     width: 36px;
     height: 10px;
-    background: rgba(255,255,255,0.6);
+    background: rgba(255, 255, 255, 0.6);
     border-radius: 3px;
 }
 
 .ailogin-mock__slogan {
     font-size: 0.58rem;
     font-weight: 700;
-    color: rgba(255,255,255,0.95);
+    color: rgba(255, 255, 255, 0.95);
     line-height: 1.2;
     max-width: 90px;
 }
@@ -444,7 +448,7 @@
 .ailogin-mock__card {
     background: #fff;
     border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
     padding: 0.875rem;
     width: 100%;
     display: flex;
@@ -512,7 +516,7 @@
 
 .ailogin-favicon-desc svg {
     flex-shrink: 0;
-    color: #2563EB;
+    color: #2563eb;
     margin-top: 2px;
 }
 
@@ -593,7 +597,7 @@
     margin-top: 1px;
 }
 .ailogin-diag__row code {
-    background: rgba(0,0,0,0.08);
+    background: rgba(0, 0, 0, 0.08);
     padding: 1px 5px;
     border-radius: 3px;
     font-size: 0.8rem;

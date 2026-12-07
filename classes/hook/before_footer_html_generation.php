@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * Hook: before_footer_html_generation
@@ -33,8 +41,13 @@
 
 namespace local_ailogin\hook;
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Hook listener that adds the AI Login brand panel to the login page footer.
+ *
+ * @package   local_ailogin
+ * @copyright 2026 AI Grader
+ * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class before_footer_html_generation {
     /**
      * Injects brand CSS and brand-panel JS at the end of <body> on the login page.
@@ -54,10 +67,10 @@ class before_footer_html_generation {
         }
 
         // Run on login page — check both pagetype and pagelayout for robustness.
-        $isLoginPage = (!empty($PAGE->pagetype) && strpos($PAGE->pagetype, 'login') !== false)
+        $isloginpage = (!empty($PAGE->pagetype) && strpos($PAGE->pagetype, 'login') !== false)
                     || (!empty($PAGE->pagelayout) && $PAGE->pagelayout === 'login');
 
-        if (!$isLoginPage) {
+        if (!$isloginpage) {
             return;
         }
 
@@ -65,19 +78,19 @@ class before_footer_html_generation {
             return;
         }
 
-        $cssHtml = local_ailogin_get_css_html();
+        $csshtml = local_ailogin_get_css_html();
         $jsiife  = local_ailogin_get_js_iife();
-        $jsBlock = '<script id="ailogin-js">' . "\n" . $jsiife . '</script>' . "\n";
+        $jsblock = '<script id="ailogin-js">' . "\n" . $jsiife . '</script>' . "\n";
 
-        // ── Method 1: $hook->add_html() ───────────────────────────────────────
+        // Method 1: $hook->add_html().
         // Injects JS ONLY — CSS is handled separately by before_standard_head_html_generation.
         // Keeping CSS out of the footer eliminates the triple-injection issue where
         // both hooks and the js_init_code path were each shipping a full copy.
         if (method_exists($hook, 'add_html')) {
-            $hook->add_html($jsBlock);
+            $hook->add_html($jsblock);
         }
 
-        // ── Method 2: $PAGE->requires->js_init_code() ────────────────────────
+        // Method 2: $PAGE->requires->js_init_code().
         // Safety net for 4.4+ installs where add_html() is silently broken
         // (stale hook registry, broken opcache, theme-level suppression, etc).
         // This path is reached from inside the hook callback so hooks ARE registered;
@@ -87,13 +100,13 @@ class before_footer_html_generation {
         // the head hook's add_html() already placed the <style> into <head>, the
         // insertAdjacentHTML is skipped and there is no duplication. The brand-panel
         // IIFE also has its own idempotency guard (document.getElementById('ailogin-brand')).
-        $cssEscaped = json_encode($cssHtml);
-        $initCode =
+        $cssescaped = json_encode($csshtml);
+        $initcode =
             'if (!document.getElementById("ailogin-base")) {' .
-                'document.head.insertAdjacentHTML("beforeend",' . $cssEscaped . ');' .
+                'document.head.insertAdjacentHTML("beforeend",' . $cssescaped . ');' .
             '}' . "\n" .
             $jsiife;
 
-        $PAGE->requires->js_init_code($initCode, false);
+        $PAGE->requires->js_init_code($initcode, false);
     }
 }

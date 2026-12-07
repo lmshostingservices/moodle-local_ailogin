@@ -31,8 +31,6 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Serve uploaded logo files from the local_ailogin file area.
  *
@@ -100,10 +98,10 @@ function local_ailogin_before_standard_html_head(): string {
         return '';
     }
 
-    $isLoginPage = (!empty($PAGE->pagetype) && strpos($PAGE->pagetype, 'login') !== false)
+    $isloginpage = (!empty($PAGE->pagetype) && strpos($PAGE->pagetype, 'login') !== false)
                 || (!empty($PAGE->pagelayout) && $PAGE->pagelayout === 'login');
 
-    if (!$isLoginPage) {
+    if (!$isloginpage) {
         return '';
     }
 
@@ -159,22 +157,57 @@ function local_ailogin_before_footer(): string {
  * @return string HTML <style> block.
  */
 function local_ailogin_get_css_html(): string {
-    $primaryColor = get_config('local_ailogin', 'primary_color') ?: '#2563EB';
-    $generatedCss = get_config('local_ailogin', 'generated_css') ?: '';
+    $primarycolor = get_config('local_ailogin', 'primary_color') ?: '#2563EB';
+    $generatedcss = get_config('local_ailogin', 'generated_css') ?: '';
 
     // Sanitise primary colour — must be a valid hex colour.
-    if (!preg_match('/^#[0-9a-fA-F]{3,6}$/', $primaryColor)) {
-        $primaryColor = '#2563EB';
+    if (!preg_match('/^#[0-9a-fA-F]{3,6}$/', $primarycolor)) {
+        $primarycolor = '#2563EB';
     }
 
     // Build default CSS variables from the primary colour (used when no AI CSS exists).
-    $defaultVars = local_ailogin_build_default_vars($primaryColor);
+    $defaultvars = local_ailogin_build_default_vars($primarycolor);
 
-    $cssVersion = (int)get_config('local_ailogin', 'css_version');
+    $cssversion = (int)get_config('local_ailogin', 'css_version');
 
-    ob_start();
-    ?>
-<style id="ailogin-base" data-v="<?php echo (int)$cssVersion; ?>">
+    // Style-specific design override.
+    $aistyle = get_config('local_ailogin', 'design_style') ?: 'elegant';
+    $aihex = ltrim($primarycolor, '#');
+    if (strlen($aihex) === 3) {
+        $aihex = $aihex[0] . $aihex[0] . $aihex[1] . $aihex[1] . $aihex[2] . $aihex[2];
+    }
+    $air = (int)hexdec(substr($aihex, 0, 2));
+    $aig = (int)hexdec(substr($aihex, 2, 2));
+    $aib = (int)hexdec(substr($aihex, 4, 2));
+    $aistylecss = local_ailogin_get_style_override_css($aistyle, $air, $aig, $aib);
+
+    $basecss = str_replace('/*AILOGIN_DEFAULT_VARS*/', $defaultvars, local_ailogin_get_base_css());
+    $html = '<style id="ailogin-base" data-v="' . (int)$cssversion . '">' . "\n" . $basecss . "\n</style>\n";
+
+    if ($aistylecss !== '') {
+        $html .= '<style id="ailogin-theme">' . "\n" . $aistylecss . "\n</style>\n";
+    }
+    if ($generatedcss) {
+        // Sanitise AI-generated CSS before injection to prevent stored XSS.
+        // Strip any closing </style> or opening <script> tags that could break
+        // out of the <style> block — even if the platform TLS is intact, defence
+        // in depth matters for content that is echoed verbatim on the login page.
+        $safecss = preg_replace('/<\s*\/?\s*(?:style|script)\b/i', '', $generatedcss);
+        $html .= '<style id="ailogin-ai">' . "\n" . $safecss . "\n</style>\n";
+    }
+    return $html;
+}
+
+/**
+ * Returns the base two-column login layout CSS (without the <style> wrapper).
+ *
+ * The marker comment AILOGIN_DEFAULT_VARS inside :root is replaced with the
+ * default CSS custom properties by local_ailogin_get_css_html().
+ *
+ * @return string CSS text.
+ */
+function local_ailogin_get_base_css(): string {
+    return <<<'CSS'
 /* =====================================================================
    AI Login Designer — Base Layout CSS
    Works with any Moodle theme on Moodle 4.0–5.x
@@ -182,7 +215,7 @@ function local_ailogin_get_css_html(): string {
 
 /* Default CSS custom properties — overridden by AI-generated CSS below */
 :root {
-<?php echo $defaultVars; ?>
+    /*AILOGIN_DEFAULT_VARS*/
 }
 
 /* ── Two-column body layout ─────────────────────────────────────────── */
@@ -548,37 +581,7 @@ body.pagelayout-login.ailogin-active :focus-visible {
         ailogin-pfloat var(--p-dur,  14s) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite,
         ailogin-pfade  var(--p-fdur, 14s) ease-in-out                           infinite;
 }
-</style>
-<?php
-// ── Style-specific design override ───────────────────────────────────────
-$_aiStyle    = get_config('local_ailogin', 'design_style') ?: 'elegant';
-$_aiHex      = ltrim($primaryColor, '#');
-if (strlen($_aiHex) === 3) {
-    $_aiHex = $_aiHex[0].$_aiHex[0].$_aiHex[1].$_aiHex[1].$_aiHex[2].$_aiHex[2];
-}
-$_aiR        = (int)hexdec(substr($_aiHex, 0, 2));
-$_aiG        = (int)hexdec(substr($_aiHex, 2, 2));
-$_aiB        = (int)hexdec(substr($_aiHex, 4, 2));
-$_aiStyleCss = local_ailogin_get_style_override_css($_aiStyle, $_aiR, $_aiG, $_aiB);
-if ($_aiStyleCss !== ''):
-?>
-<style id="ailogin-theme">
-<?php echo $_aiStyleCss; ?>
-</style>
-<?php endif; ?>
-<?php if ($generatedCss):
-    // Sanitise AI-generated CSS before injection to prevent stored XSS.
-    // Strip any closing </style> or opening <script> tags that could break
-    // out of the <style> block — even if the platform TLS is intact, defence
-    // in depth matters for content that is echoed verbatim on the login page.
-    $safeCss = preg_replace('/<\s*\/?\s*(?:style|script)\b/i', '', $generatedCss);
-?>
-<style id="ailogin-ai">
-<?php echo $safeCss; ?>
-</style>
-<?php endif; ?>
-<?php
-    return ob_get_clean();
+CSS;
 }
 
 /**
@@ -607,37 +610,36 @@ function local_ailogin_get_style_override_css(string $style, int $r, int $g, int
     $c10  = "rgba({$r},{$g},{$b},0.10)";
     $c14  = "rgba({$r},{$g},{$b},0.14)";
     $c30  = "rgba({$r},{$g},{$b},0.30)";
-    $cHex = sprintf('#%02x%02x%02x', $r, $g, $b);
+    $chex = sprintf('#%02x%02x%02x', $r, $g, $b);
 
     // Shorthand aliases for the CSS selectors used in every design.
-    $S        = 'body.pagelayout-login.ailogin-active';
+    $sel        = 'body.pagelayout-login.ailogin-active';
 
     // Login-card selector group (all three Moodle variants).
-    $card     = "{$S} .loginpanel,{$S} #login,{$S} div.login-container";
-    $cardHov  = "{$S} .loginpanel:hover,{$S} #login:hover,{$S} div.login-container:hover";
+    $card     = "{$sel} .loginpanel,{$sel} #login,{$sel} div.login-container";
+    $cardhov  = "{$sel} .loginpanel:hover,{$sel} #login:hover,{$sel} div.login-container:hover";
 
     // Inner background elements that must inherit the page background.
-    $bgInner  = implode(',', [
-        "{$S} #page-wrapper",
-        "{$S} #page",
-        "{$S} .login-wrapper",
-        "{$S} #main",
-        "{$S} #maincontent",
-        "{$S} [data-region='mainpage']",
-        "{$S} .pagelayout-login",
+    $bginner  = implode(',', [
+        "{$sel} #page-wrapper",
+        "{$sel} #page",
+        "{$sel} .login-wrapper",
+        "{$sel} #main",
+        "{$sel} #maincontent",
+        "{$sel} [data-region='mainpage']",
+        "{$sel} .pagelayout-login",
     ]);
 
     switch ($style) {
-
-        // ── 1. ELEGANT — Obsidian Minimal ────────────────────────────────────
+        // 1. ELEGANT — Obsidian Minimal.
         // No left panel. Animated gradient-orb background (near-white with subtle
         // lavender/blue tint). Frosted-glass login card that lifts on hover.
         // Inspired by Linear.app and Notion.
         case 'elegant':
             return <<<CSS
-{$S} #ailogin-brand{display:none!important}
-{$S}{background:linear-gradient(160deg,#f8f9ff 0%,#eff4ff 45%,#f4f0ff 100%)!important}
-{$S}::before{
+{$sel} #ailogin-brand{display:none!important}
+{$sel}{background:linear-gradient(160deg,#f8f9ff 0%,#eff4ff 45%,#f4f0ff 100%)!important}
+{$sel}::before{
     content:''!important;position:fixed!important;
     width:860px!important;height:860px!important;
     top:-280px!important;right:-200px!important;left:auto!important;bottom:auto!important;
@@ -645,7 +647,7 @@ function local_ailogin_get_style_override_css(string $style, int $r, int $g, int
     background:radial-gradient(circle,{$c09} 0%,transparent 68%)!important;
     pointer-events:none!important;z-index:0!important;
     animation:ailogin-orb-a 22s ease-in-out infinite alternate!important}
-{$S}::after{
+{$sel}::after{
     content:''!important;position:fixed!important;
     width:700px!important;height:700px!important;
     bottom:-180px!important;left:-80px!important;top:auto!important;right:auto!important;
@@ -659,7 +661,7 @@ function local_ailogin_get_style_override_css(string $style, int $r, int $g, int
 @keyframes ailogin-orb-b{
     0%{transform:translate(0,0) scale(1)}
     100%{transform:translate(60px,-50px) scale(1.1)}}
-{$bgInner}{background:transparent!important;background-image:none!important;background-color:transparent!important}
+{$bginner}{background:transparent!important;background-image:none!important;background-color:transparent!important}
 {$card}{
     background:rgba(255,255,255,0.88)!important;
     backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
@@ -670,7 +672,7 @@ function local_ailogin_get_style_override_css(string $style, int $r, int $g, int
         0 20px 60px rgba(0,0,0,0.09),
         0 60px 120px rgba(0,0,0,0.05)!important;
     transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.35s ease}
-{$cardHov}{
+{$cardhov}{
     transform:translateY(-4px);
     box-shadow:
         0 0 0 1px rgba(0,0,0,0.04),
@@ -679,20 +681,20 @@ function local_ailogin_get_style_override_css(string $style, int $r, int $g, int
         0 80px 140px rgba(0,0,0,0.07)!important}
 CSS;
 
-        // ── 2. BOLD — Corporate Dark ─────────────────────────────────────────
+        // 2. BOLD — Corporate Dark.
         // Left panel retained but clipped with a diagonal polygon edge.
         // Very dark panel (near-black → primary) with a fine grid texture.
         // Pure white right side. Card lifts on hover.
         // Inspired by Stripe and Atlassian.
         case 'bold':
             return <<<CSS
-{$S}{background:#ffffff!important}
-{$S} #page-wrapper{background:#ffffff!important}
+{$sel}{background:#ffffff!important}
+{$sel} #page-wrapper{background:#ffffff!important}
 #ailogin-brand{
     width:48%!important;
     clip-path:polygon(0 0,87% 0,100% 100%,0 100%)!important;
     padding-right:6rem!important;
-    background:linear-gradient(150deg,#080c16 0%,{$cHex} 160%)!important;
+    background:linear-gradient(150deg,#080c16 0%,{$chex} 160%)!important;
     box-shadow:14px 0 56px rgba(0,0,0,0.4)!important;
     z-index:1!important;position:relative!important}
 #ailogin-brand::before{
@@ -712,7 +714,7 @@ CSS;
         0 48px 80px rgba(0,0,0,0.07)!important;
     border-radius:16px!important;
     transition:transform 0.3s ease,box-shadow 0.3s ease}
-{$cardHov}{
+{$cardhov}{
     transform:translateY(-3px);
     box-shadow:
         0 0 0 1px rgba(0,0,0,0.06),
@@ -721,29 +723,29 @@ CSS;
         0 64px 100px rgba(0,0,0,0.08)!important}
 CSS;
 
-        // ── 3. WARM — Executive Warm ─────────────────────────────────────────
+        // 3. WARM — Executive Warm.
         // No left panel. Full-page warm gradient (cream → amber → blush).
         // Two soft ambient orbs in opposing corners. White card with warm shadow.
         // Inspired by Webflow and Framer.
         case 'warm':
             return <<<CSS
-{$S} #ailogin-brand{display:none!important}
-{$S}{background:linear-gradient(135deg,#fff6ee 0%,#ffe8d6 35%,#fff0f8 70%,#fff6ee 100%)!important}
-{$S}::before{
+{$sel} #ailogin-brand{display:none!important}
+{$sel}{background:linear-gradient(135deg,#fff6ee 0%,#ffe8d6 35%,#fff0f8 70%,#fff6ee 100%)!important}
+{$sel}::before{
     content:''!important;position:fixed!important;
     width:700px!important;height:700px!important;
     top:-180px!important;left:-120px!important;bottom:auto!important;right:auto!important;
     border-radius:50%!important;
     background:radial-gradient(circle,rgba(255,160,80,0.14) 0%,transparent 65%)!important;
     pointer-events:none!important;z-index:0!important}
-{$S}::after{
+{$sel}::after{
     content:''!important;position:fixed!important;
     width:800px!important;height:800px!important;
     bottom:-220px!important;right:-160px!important;top:auto!important;left:auto!important;
     border-radius:50%!important;
     background:radial-gradient(circle,{$c09} 0%,transparent 65%)!important;
     pointer-events:none!important;z-index:0!important}
-{$bgInner}{background:transparent!important;background-image:none!important;background-color:transparent!important}
+{$bginner}{background:transparent!important;background-image:none!important;background-color:transparent!important}
 {$card}{
     background:#ffffff!important;border-radius:20px!important;
     box-shadow:
@@ -752,7 +754,7 @@ CSS;
         0 20px 60px rgba(0,0,0,0.08),
         0 60px 100px rgba(0,0,0,0.05)!important;
     transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.35s ease}
-{$cardHov}{
+{$cardhov}{
     transform:translateY(-4px);
     box-shadow:
         0 0 0 1px rgba(200,100,50,0.07),
@@ -761,30 +763,30 @@ CSS;
         0 80px 120px rgba(0,0,0,0.06)!important}
 CSS;
 
-        // ── 4. DARK — Silicon Valley Dark ────────────────────────────────────
+        // 4. DARK — Silicon Valley Dark.
         // No left panel. Near-black (#07090f) full-page background with a subtle
         // 60px dot-grid texture. Elliptical primary-colour glow at the top-centre.
         // White card floats with a deep shadow and primary-colour outer glow.
         // Inspired by Vercel and Figma.
         case 'dark':
             return <<<CSS
-{$S} #ailogin-brand{display:none!important}
-{$S}{background:#07090f!important}
-{$S}::before{
+{$sel} #ailogin-brand{display:none!important}
+{$sel}{background:#07090f!important}
+{$sel}::before{
     content:''!important;position:fixed!important;inset:0!important;
     background-image:
         linear-gradient(rgba(255,255,255,0.028) 1px,transparent 1px),
         linear-gradient(90deg,rgba(255,255,255,0.028) 1px,transparent 1px)!important;
     background-size:60px 60px!important;background-color:transparent!important;
     pointer-events:none!important;z-index:0!important}
-{$S}::after{
+{$sel}::after{
     content:''!important;position:fixed!important;
     width:1000px!important;height:500px!important;
     top:-100px!important;left:50%!important;right:auto!important;bottom:auto!important;
     transform:translateX(-50%)!important;border-radius:50%!important;
     background:radial-gradient(ellipse,{$c10} 0%,transparent 65%)!important;
     pointer-events:none!important;z-index:0!important}
-{$bgInner}{background:transparent!important;background-image:none!important;background-color:transparent!important}
+{$bginner}{background:transparent!important;background-image:none!important;background-color:transparent!important}
 {$card}{
     background:#ffffff!important;border-radius:18px!important;
     box-shadow:
@@ -793,7 +795,7 @@ CSS;
         0 20px 60px rgba(0,0,0,0.7),
         0 60px 120px rgba(0,0,0,0.55)!important;
     transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.4s ease}
-{$cardHov}{
+{$cardhov}{
     transform:translateY(-5px);
     box-shadow:
         0 0 0 1px rgba(255,255,255,0.10),
@@ -802,14 +804,14 @@ CSS;
         0 80px 160px rgba(0,0,0,0.65)!important}
 CSS;
 
-        // ── 5. VIBRANT — Modern Professional ─────────────────────────────────
+        // 5. VIBRANT — Modern Professional.
         // Brand panel becomes a full-width HORIZONTAL BANNER at the top of the
         // page instead of a left column. Logo + slogan sit inline in the banner.
         // Clean light-grey content area below. Card lifts on hover.
         // Inspired by HubSpot and Loom.
         case 'vibrant':
             return <<<CSS
-{$S}{flex-direction:column!important;background:#f2f5fb!important}
+{$sel}{flex-direction:column!important;background:#f2f5fb!important}
 #ailogin-brand{
     width:100%!important;min-width:0!important;
     min-height:0!important;max-height:none!important;height:auto!important;
@@ -835,9 +837,9 @@ CSS;
     font-size:0.82rem!important;margin:0.25rem 0 0!important;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70ch}
 .ailogin-brand-footer{display:none!important}
-{$S} #page-wrapper{flex:1!important;background:#f2f5fb!important}
-{$S} #page,{$S} .login-wrapper,{$S} #main,{$S} #maincontent,
-{$S} [data-region='mainpage'],{$S} .pagelayout-login{
+{$sel} #page-wrapper{flex:1!important;background:#f2f5fb!important}
+{$sel} #page,{$sel} .login-wrapper,{$sel} #main,{$sel} #maincontent,
+{$sel} [data-region='mainpage'],{$sel} .pagelayout-login{
     background:#f2f5fb!important;background-color:#f2f5fb!important}
 {$card}{
     border-radius:16px!important;
@@ -847,7 +849,7 @@ CSS;
         0 16px 40px rgba(0,0,0,0.08),
         0 40px 80px rgba(0,0,0,0.05)!important;
     transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.3s ease}
-{$cardHov}{
+{$cardhov}{
     transform:translateY(-3px);
     box-shadow:
         0 0 0 1px rgba(0,0,0,0.04),
@@ -876,20 +878,20 @@ CSS;
 function local_ailogin_get_js_iife(): string {
     global $PAGE, $SITE, $OUTPUT;
 
-    $slogan     = get_config('local_ailogin', 'slogan')      ?: 'Welcome back.';
-    $subtext    = get_config('local_ailogin', 'subtext')     ?: '';
-    $logoUrl    = get_config('local_ailogin', 'logo_url')    ?: '';
-    $faviconUrl = get_config('local_ailogin', 'favicon_url') ?: '';
+    $slogan     = get_config('local_ailogin', 'slogan') ?: 'Welcome back.';
+    $subtext    = get_config('local_ailogin', 'subtext') ?: '';
+    $logourl    = get_config('local_ailogin', 'logo_url') ?: '';
+    $faviconurl = get_config('local_ailogin', 'favicon_url') ?: '';
 
     // Auto-detect Moodle site logo if no override provided.
-    if (empty($logoUrl)) {
+    if (empty($logourl)) {
         try {
-            $logoMoodleUrl = $OUTPUT->get_logo_url(null, 80);
-            if ($logoMoodleUrl) {
-                $logoUrl = $logoMoodleUrl->out(false);
+            $logomoodleurl = $OUTPUT->get_logo_url(null, 80);
+            if ($logomoodleurl) {
+                $logourl = $logomoodleurl->out(false);
             }
         } catch (\Throwable $e) {
-            $logoUrl = '';
+            $logourl = '';
         }
     }
 
@@ -897,18 +899,17 @@ function local_ailogin_get_js_iife(): string {
     // innerHTML so escaping here ensures tags cannot be injected even if a future
     // code path writes these config values without PARAM_TEXT sanitisation.
     $config = json_encode([
-        'slogan'     => htmlspecialchars($slogan,  ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+        'slogan'     => htmlspecialchars($slogan, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
         'subtext'    => htmlspecialchars($subtext, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-        'logoUrl'    => $logoUrl,
-        'faviconUrl' => $faviconUrl,
+        'logoUrl'    => $logourl,
+        'faviconUrl' => $faviconurl,
         'siteName'   => htmlspecialchars(format_string($SITE->fullname), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
     ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
 
-    ob_start();
-    ?>
+    $js = <<<'JS'
 (function () {
     'use strict';
-    var cfg = <?php echo $config; ?>;
+    var cfg = /*AILOGIN_CFG*/null;
 
     function init() {
         if (!document.body.classList.contains('pagelayout-login')) {
@@ -981,8 +982,8 @@ function local_ailogin_get_js_iife(): string {
         init();
     }
 })();
-<?php
-    return ob_get_clean();
+JS;
+    return str_replace('/*AILOGIN_CFG*/null', $config, $js) . "\n";
 }
 
 /**
@@ -1014,7 +1015,7 @@ function local_ailogin_sync_additionalhtml(): void {
     $enabled = (int)get_config('local_ailogin', 'enabled');
 
     $css = $enabled ? local_ailogin_get_css_html() : '';
-    $js  = $enabled ? local_ailogin_get_js_html()  : '';
+    $js  = $enabled ? local_ailogin_get_js_html() : '';
 
     $begin = "\n<!-- ailogin:begin -->\n";
     $end   = "\n<!-- ailogin:end -->\n";
@@ -1026,7 +1027,7 @@ function local_ailogin_sync_additionalhtml(): void {
     if ($css !== '') {
         $head .= $begin . $css . $end;
     }
-    set_config('additionalhtmlhead', $head);   // plugin=null → core (site-level) config
+    set_config('additionalhtmlhead', $head);   // Plugin=null → core (site-level) config.
 
     // FOOTER: same treatment for the JS block.
     $foot = (string)get_config(null, 'additionalhtmlfooter');
@@ -1047,19 +1048,34 @@ function local_ailogin_sync_additionalhtml(): void {
 
 /**
  * HSL helper: converts a hue fraction + p/q to an RGB channel (0.0–1.0).
+ *
+ * @param float $p Lower bound helper value from the HSL conversion.
+ * @param float $q Upper bound helper value from the HSL conversion.
+ * @param float $t Hue offset for the channel (0.0–1.0, wrapped).
+ * @return float Channel value 0.0–1.0.
  */
 function local_ailogin_hue2rgb(float $p, float $q, float $t): float {
-    if ($t < 0) { $t += 1; }
-    if ($t > 1) { $t -= 1; }
-    if ($t < 1/6) { return $p + ($q - $p) * 6 * $t; }
-    if ($t < 1/2) { return $q; }
-    if ($t < 2/3) { return $p + ($q - $p) * (2/3 - $t) * 6; }
+    if ($t < 0) {
+        $t += 1;
+    }
+    if ($t > 1) {
+        $t -= 1;
+    }
+    if ($t < 1 / 6) {
+        return $p + ($q - $p) * 6 * $t;
+    }
+    if ($t < 1 / 2) {
+        return $q;
+    }
+    if ($t < 2 / 3) {
+        return $p + ($q - $p) * (2 / 3 - $t) * 6;
+    }
     return $p;
 }
 
 /**
  * Returns an RGB hex colour (#rrggbb) with the same hue and saturation as
- * the input RGB but with lightness clamped to $targetL (0.0–1.0).
+ * the input RGB but with lightness clamped to $targetl (0.0–1.0).
  * Preserving hue/saturation means the output is unmistakably the user's
  * chosen colour — just darker — unlike plain RGB multiplication which
  * desaturates the colour and makes any hue look like dark navy.
@@ -1067,10 +1083,10 @@ function local_ailogin_hue2rgb(float $p, float $q, float $t): float {
  * @param  int   $r        Red   0–255
  * @param  int   $g        Green 0–255
  * @param  int   $b        Blue  0–255
- * @param  float $targetL  Target HSL lightness 0.0–1.0
+ * @param  float $targetl  Target HSL lightness 0.0–1.0
  * @return string  Hex colour e.g. "#1c6b97"
  */
-function local_ailogin_darken_hsl(int $r, int $g, int $b, float $targetL): string {
+function local_ailogin_darken_hsl(int $r, int $g, int $b, float $targetl): string {
     // Normalise to 0–1.
     $rn = $r / 255;
     $gn = $g / 255;
@@ -1090,7 +1106,7 @@ function local_ailogin_darken_hsl(int $r, int $g, int $b, float $targetL): strin
 
         if ($max === $rn) {
             $h = ($gn - $bn) / $d + ($gn < $bn ? 6 : 0);
-        } elseif ($max === $gn) {
+        } else if ($max === $gn) {
             $h = ($bn - $rn) / $d + 2;
         } else {
             $h = ($rn - $gn) / $d + 4;
@@ -1098,20 +1114,21 @@ function local_ailogin_darken_hsl(int $r, int $g, int $b, float $targetL): strin
         $h /= 6;
     }
 
-    // Convert HSL (with $targetL) back to RGB.
-    $l = (float)$targetL;
+    // Convert HSL (with $targetl) back to RGB.
+    $l = (float)$targetl;
     if ($s < 0.0001) {
         // Achromatic — greyscale at target lightness.
         $rv = $gv = $bv = $l;
     } else {
         $q  = ($l < 0.5) ? ($l * (1 + $s)) : ($l + $s - $l * $s);
         $p  = 2 * $l - $q;
-        $rv = local_ailogin_hue2rgb($p, $q, $h + 1/3);
+        $rv = local_ailogin_hue2rgb($p, $q, $h + 1 / 3);
         $gv = local_ailogin_hue2rgb($p, $q, $h);
-        $bv = local_ailogin_hue2rgb($p, $q, $h - 1/3);
+        $bv = local_ailogin_hue2rgb($p, $q, $h - 1 / 3);
     }
 
-    return sprintf('#%02x%02x%02x',
+    return sprintf(
+        '#%02x%02x%02x',
         (int)round($rv * 255),
         (int)round($gv * 255),
         (int)round($bv * 255)
@@ -1139,7 +1156,7 @@ function local_ailogin_build_default_vars(string $hex): string {
     $dr = max(0, (int)round($r * 0.7));
     $dg = max(0, (int)round($g * 0.7));
     $db = max(0, (int)round($b * 0.7));
-    $darkHex = sprintf('#%02x%02x%02x', $dr, $dg, $db);
+    $darkhex = sprintf('#%02x%02x%02x', $dr, $dg, $db);
 
     // Brand panel gradient using HSL darkening.
     // HSL preserves hue + saturation — only lightness is reduced.
@@ -1147,26 +1164,26 @@ function local_ailogin_build_default_vars(string $hex): string {
     // unlike RGB multiplication which desaturates everything into dark navy.
     //
     // Target lightness levels:
-    //   L=0.20 (start) — dark, but clearly tinted with the brand hue
-    //   L=0.35 (mid)   — medium-dark, clearly the brand colour
-    //   L=0.45 (end)   — vivid, essentially the primary colour at readable contrast
+    // L=0.20 (start) — dark, but clearly tinted with the brand hue
+    // L=0.35 (mid)   — medium-dark, clearly the brand colour
+    // L=0.45 (end)   — vivid, essentially the primary colour at readable contrast
     //
     // Example for #2795d2 (sky blue):
-    //   RGB 20% approach (old): #081e2a → #17597e  (looks like dark navy — wrong)
-    //   HSL L=20%→45% (new):   #103d56 → #2489c2  (clearly sky blue — correct)
-    $panelStart = local_ailogin_darken_hsl($r, $g, $b, 0.20);
-    $panelMid   = local_ailogin_darken_hsl($r, $g, $b, 0.35);
-    $panelEnd   = local_ailogin_darken_hsl($r, $g, $b, 0.45);
+    // RGB 20% approach (old): #081e2a → #17597e  (looks like dark navy — wrong)
+    // HSL L=20%→45% (new):   #103d56 → #2489c2  (clearly sky blue — correct).
+    $panelstart = local_ailogin_darken_hsl($r, $g, $b, 0.20);
+    $panelmid   = local_ailogin_darken_hsl($r, $g, $b, 0.35);
+    $panelend   = local_ailogin_darken_hsl($r, $g, $b, 0.45);
 
     return <<<CSS
     --ailogin-primary: #{$hex};
-    --ailogin-primary-dark: {$darkHex};
+    --ailogin-primary-dark: {$darkhex};
     --ailogin-r: {$r};
     --ailogin-g: {$g};
     --ailogin-b: {$b};
     --ailogin-primary-alpha: rgba({$r},{$g},{$b},0.18);
     --ailogin-primary-glow: rgba({$r},{$g},{$b},0.28);
-    --ailogin-gradient: linear-gradient(160deg, {$panelStart} 0%, {$panelMid} 55%, {$panelEnd} 100%);
+    --ailogin-gradient: linear-gradient(160deg, {$panelstart} 0%, {$panelmid} 55%, {$panelend} 100%);
     --ailogin-form-bg: #F5F7FA;
     --ailogin-card-bg: #FFFFFF;
 CSS;

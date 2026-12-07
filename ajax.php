@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * AJAX handler for AI Login Designer.
@@ -21,6 +29,7 @@
 
 define('AJAX_SCRIPT', true);
 
+// phpcs:ignore moodle.Files.RequireLogin.Missing -- Login is checked below with isloggedin() (see comment).
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
 
@@ -48,40 +57,55 @@ $action = required_param('action', PARAM_ALPHANUMEXT);
 
 header('Content-Type: application/json; charset=utf-8');
 
-// ─── Helper: load AI Grader platform credentials ────────────────────────────
+/**
+ * Loads the AI Grader platform credentials (Site ID and API key).
+ *
+ * @return array Two-element list: [siteid, apikey].
+ */
 function local_ailogin_get_platform_credentials(): array {
     global $CFG;
 
-    $siteId  = '';
-    $apiKey  = '';
+    $siteid  = '';
+    $apikey  = '';
 
     // Try local_aiconfig (centralised credential store) first.
     // local_aiconfig uses 'siteid' and 'apikey' (no underscores).
     if (function_exists('get_config')) {
-        $siteId = get_config('local_aiconfig', 'siteid') ?: '';
-        $apiKey = get_config('local_aiconfig', 'apikey') ?: '';
+        $siteid = get_config('local_aiconfig', 'siteid') ?: '';
+        $apikey = get_config('local_aiconfig', 'apikey') ?: '';
     }
 
     // Fall back to direct plugin config (also uses siteid/apikey for consistency).
-    if (empty($siteId)) {
-        $siteId = get_config('local_ailogin', 'siteid') ?: '';
-        $apiKey = get_config('local_ailogin', 'apikey') ?: '';
+    if (empty($siteid)) {
+        $siteid = get_config('local_ailogin', 'siteid') ?: '';
+        $apikey = get_config('local_ailogin', 'apikey') ?: '';
     }
 
-    return [$siteId, $apiKey];
+    return [$siteid, $apikey];
 }
 
-// ─── Helper: platform base URL ───────────────────────────────────────────────
+/**
+ * Returns the AI Grader platform base URL without a trailing slash.
+ *
+ * @return string Platform base URL.
+ */
 function local_ailogin_platform_url(): string {
     $url = get_config('local_aiconfig', 'platform_url') ?: 'https://aigrader.com.au';
     return rtrim($url, '/');
 }
 
-// ─── Helper: POST to platform API using Moodle's \curl class ─────────────────
-// Moodle's \curl (lib/filelib.php) respects $CFG->proxyhost / proxyport /
-// proxyuser / proxypassword — raw curl_init() does not, which is why
-// "Could not resolve host" errors occur on servers that need a proxy or have
-// restricted outbound DNS. Always use \curl for outbound requests in Moodle.
+/**
+ * POSTs a JSON payload to the platform API using Moodle's \curl class.
+ *
+ * Moodle's \curl (lib/filelib.php) respects $CFG->proxyhost / proxyport /
+ * proxyuser / proxypassword — raw curl_init() does not, which is why
+ * "Could not resolve host" errors occur on servers that need a proxy or have
+ * restricted outbound DNS. Always use \curl for outbound requests in Moodle.
+ *
+ * @param string $endpoint API path, e.g. /api/ai/login-design.
+ * @param array $payload Request body.
+ * @return array Decoded response, or ['ok' => false, 'error' => ...] on failure.
+ */
 function local_ailogin_api_post(string $endpoint, array $payload): array {
     global $CFG;
     require_once($CFG->libdir . '/filelib.php');
@@ -108,7 +132,8 @@ function local_ailogin_api_post(string $endpoint, array $payload): array {
     if ($raw === false || ($err && $code === 0)) {
         $hint = '';
         if (strpos((string)$err, 'Could not resolve host') !== false) {
-            $hint = ' — Moodle server cannot reach aigrader.com.au. Check outbound internet access or configure a proxy under Site Admin → Server → HTTP.';
+            $hint = ' — Moodle server cannot reach aigrader.com.au. Check outbound internet access'
+                . ' or configure a proxy under Site Admin → Server → HTTP.';
         }
         return ['ok' => false, 'error' => 'Network error: ' . $err . $hint];
     }
@@ -121,33 +146,32 @@ function local_ailogin_api_post(string $endpoint, array $payload): array {
     return $data;
 }
 
-// ─── Actions ─────────────────────────────────────────────────────────────────
+// Actions.
 try {
     switch ($action) {
-
-        // ── Save settings ──────────────────────────────────────────────────
-        case 'save_settings': {
-            $primaryColor = trim(optional_param('primary_color', '#2563EB', PARAM_TEXT));
-            $slogan       = optional_param('slogan',        '',         PARAM_TEXT);
-            $subtext      = optional_param('subtext',       '',         PARAM_TEXT);
-            $style        = optional_param('style',         'elegant',  PARAM_ALPHANUMEXT);
-            $logoUrl      = optional_param('logo_url',      '',         PARAM_URL);
-            $enabled      = optional_param('enabled',       0,          PARAM_INT);
+        // Save settings.
+        case 'save_settings':
+            $primarycolor = trim(optional_param('primary_color', '#2563EB', PARAM_TEXT));
+            $slogan       = optional_param('slogan', '', PARAM_TEXT);
+            $subtext      = optional_param('subtext', '', PARAM_TEXT);
+            $style        = optional_param('style', 'elegant', PARAM_ALPHANUMEXT);
+            $logourl      = optional_param('logo_url', '', PARAM_URL);
+            $enabled      = optional_param('enabled', 0, PARAM_INT);
 
             // Sanitise hex colour.
-            if (!preg_match('/^#[0-9a-fA-F]{3,6}$/', $primaryColor)) {
-                $primaryColor = '#2563EB';
+            if (!preg_match('/^#[0-9a-fA-F]{3,6}$/', $primarycolor)) {
+                $primarycolor = '#2563EB';
             }
 
-            $faviconUrl   = optional_param('favicon_url', '', PARAM_URL);
+            $faviconurl   = optional_param('favicon_url', '', PARAM_URL);
 
-            set_config('primary_color', $primaryColor, 'local_ailogin');
-            set_config('slogan',        $slogan,        'local_ailogin');
-            set_config('subtext',       $subtext,       'local_ailogin');
-            set_config('design_style',  $style,         'local_ailogin');
-            set_config('logo_url',      $logoUrl,       'local_ailogin');
-            set_config('favicon_url',   $faviconUrl,    'local_ailogin');
-            set_config('enabled',       $enabled ? 1 : 0, 'local_ailogin');
+            set_config('primary_color', $primarycolor, 'local_ailogin');
+            set_config('slogan', $slogan, 'local_ailogin');
+            set_config('subtext', $subtext, 'local_ailogin');
+            set_config('design_style', $style, 'local_ailogin');
+            set_config('logo_url', $logourl, 'local_ailogin');
+            set_config('favicon_url', $faviconurl, 'local_ailogin');
+            set_config('enabled', $enabled ? 1 : 0, 'local_ailogin');
 
             // Bump CSS version so browsers request fresh CSS.
             set_config('css_version', time(), 'local_ailogin');
@@ -159,34 +183,33 @@ try {
 
             echo json_encode(['ok' => true, 'message' => 'Settings saved.']);
             break;
-        }
 
-        // ── Generate AI design ─────────────────────────────────────────────
-        case 'generate': {
-            [$siteId, $apiKey] = local_ailogin_get_platform_credentials();
+        // Generate AI design.
+        case 'generate':
+            [$siteid, $apikey] = local_ailogin_get_platform_credentials();
             // Bring your own AI: when this site's licence routes text to its own AI, design the page here.
             $byok = \local_ailogin\local\byok::enabled();
-            if (!$byok && (empty($siteId) || empty($apiKey))) {
+            if (!$byok && (empty($siteid) || empty($apikey))) {
                 echo json_encode(['ok' => false, 'error' => get_string('error_noconfig', 'local_ailogin')]);
                 break;
             }
 
             global $SITE;
-            $primaryColor = get_config('local_ailogin', 'primary_color') ?: '#2563EB';
-            $style        = get_config('local_ailogin', 'design_style')  ?: 'elegant';
-            $slogan       = get_config('local_ailogin', 'slogan')         ?: '';
+            $primarycolor = get_config('local_ailogin', 'primary_color') ?: '#2563EB';
+            $style        = get_config('local_ailogin', 'design_style') ?: 'elegant';
+            $slogan       = get_config('local_ailogin', 'slogan') ?: '';
             // Use $SITE->fullname directly (no format_string) — format_string in
             // AJAX context requires a valid page context which may not be set,
             // causing "Course or activity not accessible" exceptions on some versions.
-            $siteName = isset($SITE->fullname) ? strip_tags($SITE->fullname) : '';
+            $sitename = isset($SITE->fullname) ? strip_tags($SITE->fullname) : '';
 
             $request = [
-                'siteId'       => $siteId,
-                'apiKey'       => $apiKey,
-                'primaryColor' => $primaryColor,
+                'siteId'       => $siteid,
+                'apiKey'       => $apikey,
+                'primaryColor' => $primarycolor,
                 'style'        => $style,
                 'slogan'       => $slogan,
-                'siteName'     => $siteName,
+                'siteName'     => $sitename,
             ];
             $result = $byok ? \local_ailogin\local\byok::design($request)
                 : local_ailogin_api_post('/api/ai/login-design', $request);
@@ -195,10 +218,10 @@ try {
                 // Sanitise AI-generated CSS before storing — strip any tag sequences
                 // that could escape the <style> block and execute as stored XSS on
                 // the login page when get_css_html() injects the stored value later.
-                $safeCss = preg_replace('/<\s*\/?\s*(?:style|script)\b/i', '', $result['css']);
-                set_config('generated_css',    $safeCss,        'local_ailogin');
-                set_config('last_generated',   time(),          'local_ailogin');
-                set_config('css_version',      time(),          'local_ailogin');
+                $safecss = preg_replace('/<\s*\/?\s*(?:style|script)\b/i', '', $result['css']);
+                set_config('generated_css', $safecss, 'local_ailogin');
+                set_config('last_generated', time(), 'local_ailogin');
+                set_config('css_version', time(), 'local_ailogin');
 
                 // Sync the new CSS into additionalhtmlhead immediately.
                 local_ailogin_sync_additionalhtml();
@@ -207,7 +230,7 @@ try {
                     'ok'               => true,
                     'message'          => get_string('success_generate', 'local_ailogin'),
                     'creditsRemaining' => $result['creditsRemaining'] ?? null,
-                    'rationale'        => $result['rationale']        ?? '',
+                    'rationale'        => $result['rationale'] ?? '',
                 ]);
             } else {
                 $error = $result['error'] ?? get_string('error_generate', 'local_ailogin');
@@ -217,13 +240,12 @@ try {
                 echo json_encode(['ok' => false, 'error' => $error]);
             }
             break;
-        }
 
-        // ── Upload logo ────────────────────────────────────────────────────
-        case 'upload_logo': {
+        // Upload logo.
+        case 'upload_logo':
             if (!isset($_FILES['logo_file']) || $_FILES['logo_file']['error'] !== UPLOAD_ERR_OK) {
-                $uploadError = $_FILES['logo_file']['error'] ?? -1;
-                echo json_encode(['ok' => false, 'error' => 'No file received (error code ' . $uploadError . ')']);
+                $uploaderror = $_FILES['logo_file']['error'] ?? -1;
+                echo json_encode(['ok' => false, 'error' => 'No file received (error code ' . $uploaderror . ')']);
                 break;
             }
 
@@ -234,7 +256,10 @@ try {
             $mime     = $finfo->file($file['tmp_name']);
             $allowed  = ['image/jpeg', 'image/png', 'image/gif', 'image/svg+xml', 'image/webp'];
             if (!in_array($mime, $allowed)) {
-                echo json_encode(['ok' => false, 'error' => 'Invalid file type. Please upload a PNG, JPG, GIF, SVG, or WebP image.']);
+                echo json_encode([
+                    'ok' => false,
+                    'error' => 'Invalid file type. Please upload a PNG, JPG, GIF, SVG, or WebP image.',
+                ]);
                 break;
             }
 
@@ -250,64 +275,72 @@ try {
             // Remove any previously uploaded logo.
             $fs->delete_area_files($context->id, 'local_ailogin', 'logo', 0);
 
-            $safeFilename = clean_filename($file['name']);
+            $safefilename = clean_filename($file['name']);
             $fileinfo = [
                 'contextid' => $context->id,
                 'component' => 'local_ailogin',
                 'filearea'  => 'logo',
                 'itemid'    => 0,
                 'filepath'  => '/',
-                'filename'  => $safeFilename,
+                'filename'  => $safefilename,
             ];
 
-            $storedFile = $fs->create_file_from_pathname($fileinfo, $file['tmp_name']);
-            $logoUrl    = moodle_url::make_pluginfile_url(
-                $context->id, 'local_ailogin', 'logo', 0, '/', $storedFile->get_filename()
+            $storedfile = $fs->create_file_from_pathname($fileinfo, $file['tmp_name']);
+            $logourl    = moodle_url::make_pluginfile_url(
+                $context->id,
+                'local_ailogin',
+                'logo',
+                0,
+                '/',
+                $storedfile->get_filename()
             )->out(false);
 
-            set_config('logo_url', $logoUrl, 'local_ailogin');
+            set_config('logo_url', $logourl, 'local_ailogin');
             set_config('css_version', time(), 'local_ailogin');
             local_ailogin_sync_additionalhtml();
 
-            echo json_encode(['ok' => true, 'url' => $logoUrl]);
+            echo json_encode(['ok' => true, 'url' => $logourl]);
             break;
-        }
 
-        // ── Upload favicon (animated background icon) ─────────────────────
-        case 'upload_favicon': {
+        // Upload favicon (animated background icon).
+        case 'upload_favicon':
             if (empty($_FILES['favicon_file']['tmp_name'])) {
                 echo json_encode(['ok' => false, 'error' => 'No file received.']);
                 break;
             }
-            $maxBytes = 2 * 1024 * 1024; // 2 MB
-            if ($_FILES['favicon_file']['size'] > $maxBytes) {
+            $maxbytes = 2 * 1024 * 1024; // 2 MB
+            if ($_FILES['favicon_file']['size'] > $maxbytes) {
                 echo json_encode(['ok' => false, 'error' => 'File too large (max 2 MB).']);
                 break;
             }
             $fs      = get_file_storage();
             $context = context_system::instance();
             $fs->delete_area_files($context->id, 'local_ailogin', 'favicon', 0);
-            $origName = clean_filename($_FILES['favicon_file']['name']);
+            $origname = clean_filename($_FILES['favicon_file']['name']);
             $fileinfo = [
                 'contextid' => $context->id,
                 'component' => 'local_ailogin',
                 'filearea'  => 'favicon',
                 'itemid'    => 0,
                 'filepath'  => '/',
-                'filename'  => $origName,
+                'filename'  => $origname,
             ];
             $file    = $fs->create_file_from_pathname($fileinfo, $_FILES['favicon_file']['tmp_name']);
-            $faviconUrl = moodle_url::make_pluginfile_url(
-                $context->id, 'local_ailogin', 'favicon', 0, '/', $origName
+            $faviconurl = moodle_url::make_pluginfile_url(
+                $context->id,
+                'local_ailogin',
+                'favicon',
+                0,
+                '/',
+                $origname
             )->out(false);
-            set_config('favicon_url', $faviconUrl, 'local_ailogin');
+            set_config('favicon_url', $faviconurl, 'local_ailogin');
             local_ailogin_sync_additionalhtml();
-            echo json_encode(['ok' => true, 'url' => $faviconUrl]);
+            echo json_encode(['ok' => true, 'url' => $faviconurl]);
             break;
-        }
 
-        // ── Remove favicon ─────────────────────────────────────────────────
-        case 'remove_favicon': {
+        // Remove favicon.
+        case 'remove_favicon':
             $fs      = get_file_storage();
             $context = context_system::instance();
             $fs->delete_area_files($context->id, 'local_ailogin', 'favicon', 0);
@@ -315,10 +348,9 @@ try {
             local_ailogin_sync_additionalhtml();
             echo json_encode(['ok' => true]);
             break;
-        }
 
-        // ── Purge Moodle caches ────────────────────────────────────────────
-        case 'purge_caches': {
+        // Purge Moodle caches.
+        case 'purge_caches':
             // Purge all Moodle caches so hook registrations, CSS, and JS
             // caches reload the new plugin code immediately.
             if (function_exists('purge_all_caches')) {
@@ -328,10 +360,9 @@ try {
             }
             echo json_encode(['ok' => true, 'message' => 'Moodle caches purged successfully.']);
             break;
-        }
 
-        // ── Remove logo ────────────────────────────────────────────────────
-        case 'remove_logo': {
+        // Remove logo.
+        case 'remove_logo':
             $fs      = get_file_storage();
             $context = context_system::instance();
             $fs->delete_area_files($context->id, 'local_ailogin', 'logo', 0);
@@ -340,10 +371,9 @@ try {
             local_ailogin_sync_additionalhtml();
             echo json_encode(['ok' => true]);
             break;
-        }
 
-        // ── Toggle enabled ─────────────────────────────────────────────────
-        case 'toggle': {
+        // Toggle enabled.
+        case 'toggle':
             $current = (int)get_config('local_ailogin', 'enabled');
             $new     = $current ? 0 : 1;
             set_config('enabled', $new, 'local_ailogin');
@@ -351,7 +381,6 @@ try {
             local_ailogin_sync_additionalhtml();
             echo json_encode(['ok' => true, 'enabled' => (bool)$new]);
             break;
-        }
 
         default:
             http_response_code(400);

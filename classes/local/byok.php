@@ -84,10 +84,10 @@ final class byok {
     /**
      * The service's prompts.
      *
-     * @param string $primaryColor Colour.
+     * @param string $primarycolor Colour.
      * @param string $style Style.
      * @param string $slogan Slogan.
-     * @param string $siteName Site name.
+     * @param string $sitename Site name.
      * @return string[] [system, user]
      */
     public static function prompts(string $primarycolor, string $style, string $slogan, string $sitename): array {

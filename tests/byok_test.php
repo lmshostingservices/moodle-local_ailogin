@@ -84,6 +84,11 @@ final class byok_test extends \advanced_testcase {
         };
     }
 
+    /**
+     * The design call strips Markdown fences and sends the style brief.
+     *
+     * @covers \local_ailogin\local\byok::design
+     */
     public function test_design_strips_fences_and_uses_the_brief(): void {
         $this->assertTrue(byok::enabled());
         $this->answer(self::FENCE . "css\n:root { --ailogin-primary: #0f6cbf; }\n" . self::FENCE);
@@ -100,6 +105,11 @@ final class byok_test extends \advanced_testcase {
         $this->assertSame(0.65, $this->requests[0]['temperature']);
     }
 
+    /**
+     * Bad input is rejected before any AI call and provider failures are reported.
+     *
+     * @covers \local_ailogin\local\byok::design
+     */
     public function test_bad_input_and_provider_failure(): void {
         $this->answer(':root{}');
         $this->assertFalse(byok::design(['primaryColor' => 'red'])['ok']);
