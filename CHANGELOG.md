@@ -1,5 +1,11 @@
 # AI Login Designer Changelog
 
+## 1.3.2 - 2026-12-09
+
+- Privacy: the plugin now tells Moodle's privacy tools what it sends when an administrator presses Generate Design (site name, slogan, main colour and style). No information about users is sent and no personal data is stored.
+- Clearer message when LMS Labs credentials are missing.
+- Nothing to do after upgrading.
+
 ## 1.3.1 - 2026-12-07
 
 - Code-quality release: passes Moodle's plugin checks (coding style, documentation comments, stylesheet). No changes to features or settings.
