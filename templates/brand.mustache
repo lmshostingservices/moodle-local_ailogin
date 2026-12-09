@@ -1,0 +1,81 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_ailogin/brand
+
+    The brand panel added to the top of login-layout pages: logo, slogan, supporting text and the
+    optional floating icon background. Its position and look come from the style block in the head.
+
+    Context variables required for this template:
+    * style - Design style key.
+    * sitename - Site name.
+    * initials - Up to two letters shown when there is no logo.
+    * logourl - Logo address, empty when none.
+    * haslogo - Whether there is a logo.
+    * logowhite - Whether the logo is shown in white on dark backgrounds.
+    * headline - Slogan, or the site name when there is no slogan.
+    * showname - Whether to print the site name beside the initials.
+    * subtext - Supporting text.
+    * iconurl - Floating icon address.
+    * particles - List of {style} for each floating icon.
+    * year - Current year.
+
+    Example context (json):
+    {
+        "style": "elegant",
+        "sitename": "Riverside Training Academy",
+        "initials": "RT",
+        "logourl": "",
+        "haslogo": false,
+        "logowhite": true,
+        "headline": "Learn without limits.",
+        "showname": true,
+        "subtext": "Sign in to reach your courses.",
+        "iconurl": "",
+        "particles": [],
+        "year": "2026"
+    }
+}}
+<div id="ailogin-brand" class="ailogin-brand ailogin-brand--{{style}}{{#logowhite}} ailogin-brand--white{{/logowhite}}">
+    <div class="ailogin-brand__decor" aria-hidden="true">
+        <span class="ailogin-grid"></span>
+        <span class="ailogin-orb ailogin-orb--a"></span>
+        <span class="ailogin-orb ailogin-orb--b"></span>
+        {{#particles}}
+        <img class="ailogin-particle" src="{{iconurl}}" alt="" style="{{style}}">
+        {{/particles}}
+    </div>
+    <div class="ailogin-brand__inner">
+        <div class="ailogin-brand__top">
+            {{#haslogo}}
+            <img class="ailogin-logo" src="{{logourl}}" alt="{{sitename}}">
+            {{/haslogo}}
+            {{^haslogo}}
+            <span class="ailogin-monogram" aria-hidden="true">{{initials}}</span>
+            {{#showname}}<span class="ailogin-brand__name">{{sitename}}</span>{{/showname}}
+            {{/haslogo}}
+        </div>
+        <div class="ailogin-brand-middle">
+            <div class="ailogin-accent-rule"></div>
+            <p class="ailogin-slogan">{{headline}}</p>
+            {{#subtext}}
+            <p class="ailogin-subtext">{{subtext}}</p>
+            {{/subtext}}
+        </div>
+        <div class="ailogin-brand-footer">&copy; {{year}} {{sitename}}</div>
+    </div>
+</div>

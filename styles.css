@@ -1,625 +1,513 @@
-/*
- * AI Login Designer — Admin Page Styles
- * Scoped to .ailogin-admin to avoid affecting Moodle core UI.
- */
+/* AI Login Designer: designer page. Every rule is scoped to .ailogin-admin. */
 
-/* ── Page layout ──────────────────────────────────────────────────────────── */
 .ailogin-admin {
-    max-width: 1100px;
+    --ailogin-ink: #0f172a;
+    --ailogin-muted: #64748b;
+    --ailogin-line: #e2e8f0;
+    --ailogin-surface: #fff;
+    --ailogin-tint: #f8fafc;
+    --ailogin-thumb: #2563eb;
+    max-width: 1320px;
     margin: 0 auto;
-    padding: 1.5rem 0 3rem;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    padding-bottom: 3rem;
+    color: var(--ailogin-ink);
 }
 
-/* ── Header ───────────────────────────────────────────────────────────────── */
-.ailogin-admin__header {
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid #e5e7eb;
-}
-
-.ailogin-admin__title-row {
+.ailogin-admin .ailogin-hero {
     display: flex;
-    align-items: flex-start;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 1.5rem;
     flex-wrap: wrap;
+    margin: 0.5rem 0 1.75rem;
 }
 
-.ailogin-admin__title {
-    font-size: 1.6rem;
+.ailogin-admin .ailogin-hero__eyebrow {
+    margin: 0 0 0.35rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    color: #111827;
-    margin: 0 0 0.3rem 0;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ailogin-muted);
 }
 
-.ailogin-admin__subtitle {
-    color: #6b7280;
-    font-size: 0.95rem;
+.ailogin-admin .ailogin-hero__title {
+    margin: 0 0 0.4rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.ailogin-admin .ailogin-hero__sub {
     margin: 0;
+    max-width: 62ch;
+    color: var(--ailogin-muted);
 }
 
-.ailogin-admin__header-actions {
+.ailogin-admin .ailogin-hero__actions {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    flex-shrink: 0;
-}
-
-/* ── Body two-column layout ───────────────────────────────────────────────── */
-.ailogin-admin__body {
-    display: flex;
-    gap: 1.75rem;
-    align-items: flex-start;
-}
-
-.ailogin-admin__col-main {
-    flex: 1;
-    min-width: 0;
-}
-
-.ailogin-admin__col-side {
-    width: 320px;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-}
-
-/* ── Status card ──────────────────────────────────────────────────────────── */
-.ailogin-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.875rem;
-    padding: 1rem 1.25rem;
-    border-radius: 10px;
-    margin-bottom: 1.5rem;
-    border: 1px solid transparent;
-}
-
-.ailogin-card--active {
-    background: #f0fdf4;
-    border-color: #bbf7d0;
-    color: #166534;
-}
-
-.ailogin-card--inactive {
-    background: #f9fafb;
-    border-color: #e5e7eb;
-    color: #6b7280;
-}
-
-.ailogin-card__icon {
-    flex-shrink: 0;
-    margin-top: 1px;
-}
-
-.ailogin-card__status-text {
-    font-size: 0.9rem;
-    line-height: 1.5;
-}
-
-.ailogin-card__meta {
-    font-size: 0.8rem;
-    opacity: 0.75;
-    margin-top: 0.2rem;
-}
-
-/* ── Section heading ──────────────────────────────────────────────────────── */
-.ailogin-section-heading {
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: #111827;
-    margin: 0 0 1.25rem 0;
-    padding-bottom: 0.6rem;
-    border-bottom: 1px solid #f3f4f6;
-}
-
-/* ── Settings form ────────────────────────────────────────────────────────── */
-.ailogin-form {
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 1.5rem;
-}
-
-.ailogin-form__row {
-    display: flex;
-    gap: 1rem;
     flex-wrap: wrap;
 }
 
-.ailogin-form__row .ailogin-form__group {
-    flex: 1;
-    min-width: 180px;
-}
-
-.ailogin-form__group {
-    margin-bottom: 1.25rem;
-}
-
-.ailogin-form__label {
-    display: block;
-    font-weight: 600;
-    font-size: 0.875rem;
-    color: #374151;
-    margin-bottom: 0.4rem;
-}
-
-.ailogin-form__optional {
-    font-weight: 400;
-    color: #9ca3af;
-    font-size: 0.8rem;
-}
-
-.ailogin-form__hint {
-    font-size: 0.78rem;
-    color: #6b7280;
-    margin: 0.35rem 0 0 0;
-}
-
-/* Colour picker + text input pair */
-.ailogin-color-wrap {
-    display: flex;
+.ailogin-admin .ailogin-pill {
+    display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-}
-
-.ailogin-color-picker {
-    width: 42px;
-    height: 38px;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 2px;
-    cursor: pointer;
-    flex-shrink: 0;
-    background: none;
-}
-
-.ailogin-color-text {
-    flex: 1;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.9rem;
-}
-
-.ailogin-form__actions {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid #f3f4f6;
-    margin-top: 0.25rem;
-}
-
-/* Save feedback message */
-.ailogin-msg {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
     font-size: 0.875rem;
+    font-weight: 600;
+    border: 1px solid var(--ailogin-line);
+    background: var(--ailogin-surface);
 }
 
-.ailogin-msg--ok {
-    color: #059669;
-}
-.ailogin-msg--err {
-    color: #dc2626;
-}
-
-/* ── Logo upload widget ───────────────────────────────────────────────────── */
-.ailogin-logo-upload {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
+.ailogin-admin .ailogin-pill__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
 }
 
-.ailogin-logo-upload__input {
+.ailogin-admin .ailogin-pill--on {
+    color: #047857;
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+}
+
+.ailogin-admin .ailogin-pill--on .ailogin-pill__dot {
+    background: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+}
+
+.ailogin-admin .ailogin-pill--off {
+    color: var(--ailogin-muted);
+}
+
+.ailogin-admin .ailogin-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.ailogin-admin .ailogin-layout__side {
+    position: sticky;
+    top: 5rem;
+    display: grid;
+    gap: 1.5rem;
+}
+
+.ailogin-admin .ailogin-panel {
+    background: var(--ailogin-surface);
+    border: 1px solid var(--ailogin-line);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -20px rgba(15, 23, 42, 0.18);
+}
+
+.ailogin-admin .ailogin-panel__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* Settings form. */
+.ailogin-admin #ailogin-form fieldset {
+    border-bottom: 1px solid var(--ailogin-line);
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+}
+
+.ailogin-admin #ailogin-form fieldset:last-of-type {
+    border-bottom: 0;
+}
+
+.ailogin-admin #ailogin-form .fitem > .col-md-3,
+.ailogin-admin #ailogin-form .fitem > .col-md-9 {
+    flex: 0 0 100%;
+    max-width: 100%;
+}
+
+.ailogin-admin #ailogin-form .fitem > .col-md-3 {
+    padding-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+.ailogin-admin #ailogin-form .collapsible-actions {
     display: none;
 }
 
-.ailogin-logo-upload__btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.4rem 0.9rem;
-    background: #f3f4f6;
-    border: 1.5px solid #e5e7eb;
+.ailogin-admin #ailogin-form .fp-restrictions,
+.ailogin-admin #ailogin-form .form-filetypes-descriptions {
+    font-size: 0.8125rem;
+    color: var(--ailogin-muted);
+}
+
+.ailogin-admin #ailogin-form legend {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.ailogin-admin .ailogin-colourpicker {
+    width: 46px;
+    height: 38px;
+    padding: 3px;
+    margin-right: 0.5rem;
+    border: 1px solid #ced4da;
     border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: #374151;
+    background: var(--ailogin-surface);
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* Layout cards. */
+.ailogin-admin .ailogin-stylecards fieldset > div {
+    gap: 0.75rem;
+    width: 100%;
+    align-items: stretch;
+}
+
+.ailogin-admin .ailogin-stylecards fieldset > div > .form-control-feedback {
+    display: none;
+}
+
+.ailogin-admin .ailogin-stylecards label.ailogin-stylecard__opt.form-check-inline,
+.ailogin-admin label.ailogin-stylecard__opt {
+    position: relative;
+    display: block;
+    flex: 0 0 calc((100% - 2.5rem) / 3);
+    margin: 0;
+    max-width: calc((100% - 2.5rem) / 3);
+    align-self: stretch;
+    padding: 0;
+    cursor: pointer;
+}
+
+.ailogin-admin .ailogin-stylecard__opt input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
     margin: 0;
 }
 
-.ailogin-logo-upload__btn:hover {
-    background: #e9eaec;
-    border-color: #d1d5db;
-}
-
-.ailogin-logo-upload__name {
-    font-size: 0.82rem;
-    color: #6b7280;
-    max-width: 200px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.ailogin-logo-preview {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-}
-
-.ailogin-logo-preview__img {
-    height: 40px;
-    max-width: 120px;
-    object-fit: contain;
-    border: 1.5px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 4px;
-    background: #fff;
-}
-
-.ailogin-logo-preview__remove {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #ef4444;
-    border: none;
-    color: #fff;
+.ailogin-admin .ailogin-stylecard {
     display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    height: 100%;
+    padding: 0.6rem 0.6rem 0.75rem;
+    border: 1.5px solid var(--ailogin-line);
+    border-radius: 14px;
+    background: var(--ailogin-surface);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.ailogin-admin .ailogin-stylecard:hover {
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+}
+
+.ailogin-admin .ailogin-stylecard__opt input:checked + .ailogin-stylecard {
+    border-color: var(--ailogin-thumb);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.ailogin-admin .ailogin-stylecard__opt input:focus-visible + .ailogin-stylecard {
+    outline: 3px solid var(--ailogin-thumb);
+    outline-offset: 2px;
+}
+
+.ailogin-admin .ailogin-stylecard__name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0 0.15rem;
+}
+
+.ailogin-admin .ailogin-stylecard__desc {
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--ailogin-muted);
+    padding: 0 0.15rem;
+}
+
+/* Layout thumbnails drawn in CSS. */
+.ailogin-admin .ailogin-thumb {
+    position: relative;
+    display: flex;
+    height: 78px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--ailogin-line);
+}
+
+.ailogin-admin .ailogin-thumb__panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44%;
+    padding: 0 8px;
+    background: linear-gradient(160deg, #0b0f19, #1e293b);
+}
+
+.ailogin-admin .ailogin-thumb--bold .ailogin-thumb__panel {
+    width: 54%;
+    background: linear-gradient(150deg, #0b1220, var(--ailogin-thumb));
+}
+
+.ailogin-admin .ailogin-thumb--vibrant .ailogin-thumb__panel {
+    width: 50%;
+    background: linear-gradient(135deg, var(--ailogin-thumb), #a855f7);
+}
+
+.ailogin-admin .ailogin-thumb__line {
+    display: block;
+    height: 5px;
+    width: 80%;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.ailogin-admin .ailogin-thumb__line--short {
+    width: 50%;
+    opacity: 0.55;
+}
+
+.ailogin-admin .ailogin-thumb__side {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 10px;
+}
+
+.ailogin-admin .ailogin-thumb__field {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: #e2e8f0;
+}
+
+.ailogin-admin .ailogin-thumb__btn {
+    display: block;
+    height: 7px;
+    border-radius: 3px;
+    background: var(--ailogin-thumb);
+}
+
+.ailogin-admin .ailogin-thumb__centre {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    padding: 0;
-    line-height: 1;
+    gap: 5px;
 }
 
-.ailogin-logo-preview__remove:hover {
-    background: #dc2626;
+.ailogin-admin .ailogin-thumb__centre .ailogin-thumb__line {
+    width: 40%;
+    background: #44403c;
 }
 
-/* ── AI Generate card ─────────────────────────────────────────────────────── */
-.ailogin-generate-card {
+.ailogin-admin .ailogin-thumb__card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 46%;
+    padding: 6px;
+    border-radius: 5px;
     background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 1.4rem;
+    box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.35);
 }
 
-.ailogin-generate-card__header {
+.ailogin-admin .ailogin-thumb--warm {
+    background:
+        radial-gradient(circle at 10% 0%, rgba(37, 99, 235, 0.15), transparent 60%),
+        linear-gradient(135deg, #fff7ed, #fdf2f8);
+}
+
+.ailogin-admin .ailogin-thumb--dark {
+    background: radial-gradient(ellipse at 50% -10%, rgba(59, 130, 246, 0.45), transparent 60%), #05070c;
+    border-color: #0f172a;
+}
+
+.ailogin-admin .ailogin-thumb--dark .ailogin-thumb__centre .ailogin-thumb__line {
+    background: rgba(255, 255, 255, 0.85);
+}
+
+/* Live preview. */
+.ailogin-admin .ailogin-previewcard__head {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 0.75rem;
-    color: #111827;
-}
-
-.ailogin-generate-card__header h2 {
-    font-size: 1rem;
-    font-weight: 700;
-    margin: 0;
-    color: #111827;
-}
-
-.ailogin-generate-card__desc {
-    font-size: 0.85rem;
-    color: #6b7280;
-    line-height: 1.55;
-    margin: 0 0 1rem 0;
-}
-
-.ailogin-credit-badge--ownai {
-    white-space: nowrap;
-}
-.ailogin-credit-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    background: #eff6ff;
-    color: #1d4ed8;
-    font-size: 0.78rem;
-    font-weight: 600;
-    border-radius: 999px;
-    padding: 0.25rem 0.75rem;
+    justify-content: space-between;
+    gap: 1rem;
     margin-bottom: 1rem;
 }
 
-.ailogin-generate-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    font-weight: 600;
+.ailogin-admin .ailogin-devices {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 10px;
+    background: #f1f5f9;
 }
 
-.ailogin-generate-result {
-    margin-top: 0.875rem;
-    padding: 0.75rem 1rem;
+.ailogin-admin .ailogin-devices__btn {
+    border: 0;
+    background: transparent;
+    padding: 0.3rem 0.8rem;
     border-radius: 8px;
-    font-size: 0.85rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ailogin-muted);
 }
 
-.ailogin-generate-result--ok {
-    background: #f0fdf4;
-    color: #166534;
-    border: 1px solid #bbf7d0;
-}
-
-.ailogin-generate-result--err {
-    background: #fef2f2;
-    color: #991b1b;
-    border: 1px solid #fecaca;
-}
-
-.ailogin-credits-remaining {
-    opacity: 0.75;
-}
-
-.ailogin-rationale {
-    font-style: italic;
-    opacity: 0.8;
-    font-size: 0.8rem;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-    padding-top: 0.4rem;
-    margin-top: 0.2rem;
-}
-
-.ailogin-generate-card__footer {
-    margin-top: 0.875rem;
-    padding-top: 0.875rem;
-    border-top: 1px solid #f3f4f6;
-    font-size: 0.78rem;
-    color: #059669;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-/* ── Preview card ─────────────────────────────────────────────────────────── */
-.ailogin-preview-card {
+.ailogin-admin .ailogin-devices__btn.is-active {
     background: #fff;
-    border: 1px solid #e5e7eb;
+    color: var(--ailogin-ink);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.ailogin-admin .ailogin-frame {
+    border: 1px solid var(--ailogin-line);
     border-radius: 12px;
-    padding: 1rem;
-}
-
-.ailogin-preview-card__screen {
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
     overflow: hidden;
-    margin-bottom: 0.75rem;
+    background: var(--ailogin-tint);
 }
 
-/* Mock-up of two-column login layout */
-.ailogin-mock {
+.ailogin-admin .ailogin-frame__chrome {
     display: flex;
-    height: 160px;
-}
-
-.ailogin-mock__brand {
-    width: 45%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 1rem;
-    gap: 0.5rem;
-    transition: background 0.3s ease;
-}
-
-.ailogin-mock__logo {
-    width: 36px;
-    height: 10px;
-    background: rgba(255, 255, 255, 0.6);
-    border-radius: 3px;
-}
-
-.ailogin-mock__slogan {
-    font-size: 0.58rem;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.95);
-    line-height: 1.2;
-    max-width: 90px;
-}
-
-.ailogin-mock__form {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f8fafc;
-    padding: 1rem;
-}
-
-.ailogin-mock__card {
+    gap: 6px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--ailogin-line);
     background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
-    padding: 0.875rem;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
 }
 
-.ailogin-mock__field {
-    height: 10px;
-    background: #f3f4f6;
-    border-radius: 4px;
-    border: 1px solid #e5e7eb;
+.ailogin-admin .ailogin-frame__chrome span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e2e8f0;
 }
 
-.ailogin-mock__btn {
-    height: 12px;
-    border-radius: 5px;
-    transition: background 0.3s ease;
+.ailogin-admin .ailogin-frame[data-device="mobile"] {
+    padding: 1rem 0;
 }
 
-.ailogin-preview-card__hint {
-    font-size: 0.78rem;
-    color: #6b7280;
-    margin: 0;
-    text-align: center;
+.ailogin-admin .ailogin-frame[data-device="mobile"] .ailogin-frame__chrome {
+    display: none;
 }
 
-.ailogin-preview-card__hint a {
-    color: #2563eb;
-    text-decoration: none;
-}
-
-.ailogin-preview-card__hint a:hover {
-    text-decoration: underline;
-}
-
-/* ── Favicon animated-icon row ────────────────────────────────────────────── */
-.ailogin-favicon-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 1.25rem;
-}
-
-.ailogin-favicon-upload-col {
-    flex-shrink: 0;
-    min-width: 180px;
-}
-
-.ailogin-favicon-desc-col {
-    flex: 1;
-}
-
-.ailogin-favicon-desc {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    background: #f0f4ff;
-    border: 1px solid #c7d4f7;
-    border-radius: 8px;
-    padding: 0.85rem 1rem;
-    font-size: 0.83rem;
-    color: #374151;
-    line-height: 1.5;
-}
-
-.ailogin-favicon-desc svg {
-    flex-shrink: 0;
-    color: #2563eb;
-    margin-top: 2px;
-}
-
-.ailogin-favicon-desc strong {
-    display: block;
-    color: #1e3a8a;
-    margin-bottom: 4px;
-    font-size: 0.86rem;
-}
-
-.ailogin-favicon-desc p {
-    margin: 0;
-    color: #4b5563;
-}
-
-/* ── Diagnostics panel ────────────────────────────────────────────────────── */
-.ailogin-diag {
-    margin: 0 0 18px 0;
-    border-radius: 6px;
-    border: 1px solid #d1d5db;
+.ailogin-admin .ailogin-frame__viewport {
+    position: relative;
     overflow: hidden;
-    font-size: 0.875rem;
+    margin: 0 auto;
+    background: #fff;
 }
-.ailogin-diag--ok {
-    border-color: #bbf7d0;
-    background: #f0fdf4;
+
+.ailogin-admin .ailogin-frame[data-device="mobile"] .ailogin-frame__viewport {
+    border-radius: 22px;
+    box-shadow: 0 0 0 8px #0f172a, 0 20px 40px -12px rgba(15, 23, 42, 0.45);
 }
-.ailogin-diag--warn {
-    border-color: #fca5a5;
-    background: #fff7f7;
+
+.ailogin-admin #ailogin-preview {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
 }
-.ailogin-diag__heading {
+
+.ailogin-admin .ailogin-frame__loading {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.ailogin-admin .ailogin-frame__viewport.is-loading .ailogin-frame__loading {
+    display: flex;
+}
+
+.ailogin-admin .ailogin-previewcard__hint {
+    margin: 0.75rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--ailogin-muted);
+}
+
+/* AI palette. */
+.ailogin-admin .ailogin-ai__head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    font-weight: 600;
-    font-size: 0.875rem;
-}
-.ailogin-diag--ok .ailogin-diag__heading {
-    background: #dcfce7;
-    color: #166534;
-}
-.ailogin-diag--warn .ailogin-diag__heading {
-    background: #fee2e2;
-    color: #991b1b;
-}
-.ailogin-diag__rows {
-    padding: 10px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-.ailogin-diag__row {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    padding: 8px 12px;
-    border-radius: 4px;
-    line-height: 1.5;
-}
-.ailogin-diag__row--pass {
-    background: #f0fdf4;
-    color: #166534;
-}
-.ailogin-diag__row--fail {
-    background: #fff1f1;
-    color: #7f1d1d;
-}
-.ailogin-diag__row--warn {
-    background: #fffbeb;
-    color: #78350f;
-}
-.ailogin-diag__icon {
-    font-size: 1rem;
-    font-weight: 700;
-    flex-shrink: 0;
-    margin-top: 1px;
-}
-.ailogin-diag__row code {
-    background: rgba(0, 0, 0, 0.08);
-    padding: 1px 5px;
-    border-radius: 3px;
-    font-size: 0.8rem;
-    font-family: monospace;
-}
-.ailogin-diag__action-link {
-    display: inline-block;
-    margin-top: 6px;
-    font-weight: 600;
-    color: #1d4ed8;
-    text-decoration: underline;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
 }
 
-/* ── Responsive ───────────────────────────────────────────────────────────── */
-@media (max-width: 900px) {
-    .ailogin-admin__body {
-        flex-direction: column;
+.ailogin-admin .ailogin-ai__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    color: #7c3aed;
+    background: #f3e8ff;
+}
+
+.ailogin-admin .ailogin-badge {
+    margin-left: auto;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
+    background: #f1f5f9;
+}
+
+.ailogin-admin .ailogin-ai__desc {
+    margin: 0 0 1rem;
+    font-size: 0.875rem;
+    color: var(--ailogin-muted);
+}
+
+.ailogin-admin .ailogin-ai__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.ailogin-admin .ailogin-ai__status {
+    margin: 0.75rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--ailogin-muted);
+}
+
+.ailogin-admin .ailogin-ai__status:empty {
+    display: none;
+}
+
+@media (max-width: 575.98px) {
+    .ailogin-admin label.ailogin-stylecard__opt {
+        flex-basis: calc((100% - 1.5rem) / 2);
+        max-width: calc((100% - 1.5rem) / 2);
     }
-    .ailogin-admin__col-side {
-        width: 100%;
+}
+
+@media (max-width: 1199.98px) {
+    .ailogin-admin .ailogin-layout {
+        grid-template-columns: minmax(0, 1fr);
     }
-    .ailogin-favicon-row {
-        flex-direction: column;
+
+    .ailogin-admin .ailogin-layout__side {
+        position: static;
+        order: -1;
     }
 }
