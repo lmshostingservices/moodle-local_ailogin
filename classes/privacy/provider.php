@@ -14,23 +14,98 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+/**
+ * Privacy provider for local_ailogin.
+ *
+ * @package    local_ailogin
+ * @copyright  2026 LMS Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 namespace local_ailogin\privacy;
+
+use core_privacy\local\metadata\collection;
+use core_privacy\local\request\approved_contextlist;
+use core_privacy\local\request\approved_userlist;
+use core_privacy\local\request\contextlist;
+use core_privacy\local\request\userlist;
 
 /**
  * Privacy provider for local_ailogin.
- * This plugin stores no personal data.
  *
- * @package   local_ailogin
- * @copyright 2026 AI Grader
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * The plugin stores no personal data in Moodle. It declares the data it sends to an outside service.
+ *
+ * @package    local_ailogin
+ * @copyright  2026 LMS Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements \core_privacy\local\metadata\null_provider {
+class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /**
-     * Returns the language string identifier explaining why no data is stored.
+     * Describes the data sent outside Moodle.
      *
-     * @return string
+     * @param collection $collection The collection to add to.
+     * @return collection The updated collection.
      */
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_external_location_link('lmslabs', [
+            'sitename' => 'privacy:metadata:lmslabs:sitename',
+            'slogan' => 'privacy:metadata:lmslabs:slogan',
+            'primarycolor' => 'privacy:metadata:lmslabs:primarycolor',
+            'style' => 'privacy:metadata:lmslabs:style',
+        ], 'privacy:metadata:lmslabs');
+        return $collection;
+    }
+
+    /**
+     * No user data is stored, so no contexts hold any.
+     *
+     * @param int $userid The user ID.
+     * @return contextlist An empty context list.
+     */
+    public static function get_contexts_for_userid(int $userid): contextlist {
+        return new contextlist();
+    }
+
+    /**
+     * No user data is stored, so no users are added.
+     *
+     * @param userlist $userlist The user list.
+     */
+    public static function get_users_in_context(userlist $userlist) {
+    }
+
+    /**
+     * No user data is stored, so there is nothing to export.
+     *
+     * @param approved_contextlist $contextlist The approved contexts.
+     */
+    public static function export_user_data(approved_contextlist $contextlist) {
+    }
+
+    /**
+     * No user data is stored, so there is nothing to delete.
+     *
+     * @param \context $context The context.
+     */
+    public static function delete_data_for_all_users_in_context(\context $context) {
+    }
+
+    /**
+     * No user data is stored, so there is nothing to delete.
+     *
+     * @param approved_contextlist $contextlist The approved contexts.
+     */
+    public static function delete_data_for_user(approved_contextlist $contextlist) {
+    }
+
+    /**
+     * No user data is stored, so there is nothing to delete.
+     *
+     * @param approved_userlist $userlist The approved users.
+     */
+    public static function delete_data_for_users(approved_userlist $userlist) {
     }
 }

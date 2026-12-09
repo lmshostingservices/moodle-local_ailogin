@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component  = 'local_ailogin';
-$plugin->version    = 2026120700;
+$plugin->version    = 2026120900;
 // Release history (newest first):
 // - v1.3.0 Bring your own AI: when AI Grader Central Config 1.1.0+ has a Bring your own AI licence and text uses
 // the site's own key or the Moodle AI subsystem, Generate Design runs on that AI with the same briefs and
@@ -64,6 +64,6 @@ $plugin->version    = 2026120700;
 // from loading. Fixed --ailogin-primary CSS variable missing # prefix. Savepoint 2026070800006.
 // - UPLOAD-LOGO (v1.0.1): Replaced Logo URL text field with file-upload widget. Savepoint 2026070800002.
 // - INITIAL RELEASE (v1.0.0): AI-powered custom login page designer. Savepoint 2026070800001.
-$plugin->release    = '1.3.1';
+$plugin->release    = '1.3.2';
 $plugin->requires   = 2022041900; // Moodle 4.0.
 $plugin->maturity   = MATURITY_STABLE;

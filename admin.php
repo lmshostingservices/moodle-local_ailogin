@@ -58,7 +58,7 @@ $ajaxurl = new moodle_url('/local/ailogin/ajax.php');
 $loginurl = new moodle_url('/login/index.php');
 
 // Self-diagnostics (no SSH needed).
-$diagcodeversion   = 2026071000014;
+$diagcodeversion   = (int)\core_plugin_manager::instance()->get_plugin_info('local_ailogin')->versiondisk;
 $diagdbversion     = (int)get_config('local_ailogin', 'version');
 $diagupgraderan    = ($diagdbversion >= $diagcodeversion);
 $diagmoodlever     = (int)$CFG->version;
@@ -85,20 +85,17 @@ $diagproblems = (!$diagupgraderan ? 1 : 0)
 
 $upgradeurl = new moodle_url('/admin/index.php');
 
-$styles = [
-    'elegant'  => 'Obsidian Minimal (Linear / Notion style)',
-    'bold'     => 'Corporate Dark (Stripe / Atlassian style)',
-    'warm'     => 'Executive Warm (Webflow / Framer style)',
-    'dark'     => 'Silicon Valley Dark (Vercel / Figma style)',
-    'vibrant'  => 'Modern Professional (Loom / HubSpot style)',
-];
+$styles = [];
+foreach (['elegant', 'bold', 'warm', 'dark', 'vibrant'] as $val) {
+    $styles[$val] = get_string('style_' . $val, 'local_ailogin');
+}
 $styleoptions = [];
 foreach ($styles as $val => $label) {
     $styleoptions[] = ['value' => $val, 'label' => $label, 'selected' => ($style === $val)];
 }
 
 $confirmtext = $ownai ? get_string('byok_confirm', 'local_ailogin')
-    : 'Generate a new AI design? This will cost 25 AI credits and replace the current design.';
+    : get_string('generate_confirm', 'local_ailogin');
 
 $templatecontext = [
     'enabled' => $enabled,
@@ -116,8 +113,8 @@ $templatecontext = [
     'hookssupport' => $diaghookssupport,
     'hooksok' => $diaghooksok,
     'moodlever' => $diagmoodlever,
-    'moodleverlegacy' => sprintf('%.1f', $diagmoodlever / 100),
-    'moodlevershort' => round($diagmoodlever / 10000000, 1),
+    'moodleverlegacy' => $CFG->release,
+    'moodlevershort' => preg_replace('/^(\\d+\\.\\d+).*/', '$1', (string)$CFG->release),
     'checksentinel' => $enabled && $diagupgraderan,
     'sentinelok' => $diagsentinelok,
     'lastgentext' => $lastgentext,
