@@ -4,6 +4,8 @@
 
 - Privacy: the plugin now tells Moodle's privacy tools what it sends when an administrator presses Generate Design (site name, slogan, main colour and style). No information about users is sent and no personal data is stored.
 - Clearer message when LMS Labs credentials are missing.
+- Fix: the setup check on the admin page always said "Upgrade has not run", because it compared against an old version number. It now checks against the installed code, and shows the Moodle version correctly (for example 4.5).
+- The design style list uses the plugin's own style names, and the Generate confirmation comes from the language file.
 - Nothing to do after upgrading.
 
 ## 1.3.1 - 2026-12-07
