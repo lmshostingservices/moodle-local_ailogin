@@ -18,6 +18,7 @@ namespace local_ailogin;
 
 use local_ailogin\local\design;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(design::class)]
 /**
  * Tests for the login page design builder.
  *
@@ -26,7 +27,6 @@ use local_ailogin\local\design;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_ailogin\local\design
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(design::class)]
 final class design_test extends \advanced_testcase {
     /**
      * Colours are cleaned to six-digit hex.
